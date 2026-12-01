@@ -37,13 +37,9 @@ function update(time=0){
   const posterAlpha=reduced?(fadePhase<.5?1:0):1-smooth(.04,.72,fadePhase);
   const orbitAlpha=reduced?1-posterAlpha:smooth(.24,1,fadePhase);
   const closingReveal=reduced?(closingPhase>=.5?1:0):smooth(0,1,closingPhase);
-  const curl=Math.sin(closingReveal*Math.PI);
-  const motionScale=innerWidth<701?.55:1;
-  // Move both scenes through one space; no separate panel enters the viewport.
+  // Scroll straight down from the cards to the final call to action.
   heroComposition.style.transform=`scale(${reduced?1:1-.1*smooth(0,.8,fadePhase)})`;
-  journey.style.transform=reduced
-    ?`translate3d(${-closingReveal*28}vw,${-closingReveal*104}svh,0)`
-    :`perspective(1800px) translate3d(${-closingReveal*innerWidth*.28}px,${-closingReveal*innerHeight*1.04}px,${-curl*75*motionScale}px) rotateX(${curl*3*motionScale}deg) rotateY(${-curl*5*motionScale}deg) rotateZ(${-curl*2.5*motionScale}deg)`;
+  journey.style.transform=`translate3d(0,${-closingReveal*100}svh,0)`;
   closing.style.visibility=closingReveal>0?'visible':'hidden';
   closing.inert=closingReveal<.98;
   closing.setAttribute('aria-hidden',String(closingReveal<.5));
@@ -141,10 +137,10 @@ try{
   addEventListener('resize',resize,{passive:true});resize();
   renderFragments=(time,scrollProgress)=>{
     const clock=reduced?0:time*1.15;
-    const travel=reduced?0:smooth(0,1,closingPhase),turn=Math.sin(travel*Math.PI);
-    // Keep the same fragment objects alive while moving the view gently down/right.
-    camera.position.set(travel*.65,-travel*1.1,10);
-    camera.rotation.set(turn*.018,-turn*.025,-turn*.035);
+    const travel=reduced?0:smooth(0,1,closingPhase);
+    // Keep the fragment background upright during the vertical transition.
+    camera.position.set(0,-travel*1.1,10);
+    camera.rotation.set(0,0,0);
     camera.updateMatrixWorld();
     cameraRight.setFromMatrixColumn(camera.matrixWorld,0);
     cameraUp.setFromMatrixColumn(camera.matrixWorld,1);
